@@ -134,9 +134,18 @@ class ScreenCaptureService : Service() {
                 activeSession = session
 
                 withContext(Dispatchers.Main) {
-                    overlayManager = OverlayManager(this@ScreenCaptureService) {
-                        stopEverything()
-                    }.also { it.show(session.overlayUrl) }
+                    overlayManager = OverlayManager(
+                        context = this@ScreenCaptureService,
+                        onSendGoal = { goal ->
+                            serviceScope.launch { backendClient.sendVoiceOrText(session, goal) }
+                        },
+                        onTogglePause = { paused ->
+                            serviceScope.launch { backendClient.setPaused(session, paused) }
+                        },
+                        onStopRequested = {
+                            stopEverything()
+                        }
+                    ).also { it.show(session.overlayUrl) }
                 }
 
                 while (isActive) {

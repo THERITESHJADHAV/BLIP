@@ -38,6 +38,8 @@ class MainActivity : AppCompatActivity() {
                 startService(serviceIntent)
             }
             statusText.text = getString(R.string.status_active)
+            // Minimize BLIP launcher so the user can immediately interact with other apps
+            moveTaskToBack(true)
         } else {
             statusText.text = getString(R.string.status_permission_denied)
         }

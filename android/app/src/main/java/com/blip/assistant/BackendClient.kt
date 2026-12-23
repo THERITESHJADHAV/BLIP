@@ -73,6 +73,35 @@ class BackendClient(
         }
     }
 
+    fun sendVoiceOrText(session: BlipSession, transcript: String): Boolean {
+        val bodyJson = JSONObject().apply {
+            put("transcript", transcript)
+            put("is_voice", false)
+        }
+        val request = Request.Builder()
+            .url("$baseUrl/api/voice?session_id=${session.sessionId}")
+            .header("Authorization", "Bearer ${session.sessionToken}")
+            .post(bodyJson.toString().toRequestBody(jsonMediaType))
+            .build()
+
+        return runCatching {
+            http.newCall(request).execute().use { it.isSuccessful }
+        }.getOrDefault(false)
+    }
+
+    fun setPaused(session: BlipSession, paused: Boolean): Boolean {
+        val action = if (paused) "pause" else "resume"
+        val request = Request.Builder()
+            .url("$baseUrl/api/session/$action?session_id=${session.sessionId}")
+            .header("Authorization", "Bearer ${session.sessionToken}")
+            .post("".toRequestBody(null))
+            .build()
+
+        return runCatching {
+            http.newCall(request).execute().use { it.isSuccessful }
+        }.getOrDefault(false)
+    }
+
     fun stopSession(session: BlipSession) {
         val request = Request.Builder()
             .url("$baseUrl/api/session/stop?session_id=${session.sessionId}")

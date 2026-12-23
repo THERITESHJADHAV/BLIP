@@ -7,29 +7,31 @@ import android.graphics.PixelFormat
 import android.os.Build
 import android.view.Gravity
 import android.view.WindowManager
-import android.webkit.PermissionRequest
-import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Button
+import android.widget.EditText
 import android.widget.LinearLayout
 
 /**
  * Manages the dual-layer guidance overlay:
- * 1. Full-screen NON-TOUCHABLE WebView for highlights, arrows, and instruction bubbles.
- *    Touches pass naturally to the underlying Android app so the user remains in full control.
- * 2. Compact TOUCHABLE floating control pill for user-initiated Stop / Toggle controls.
+ * 1. Full-screen ALWAYS NON-TOUCHABLE WebView for highlights, arrows, and instruction bubbles.
+ *    Uses alpha <= 0.8f so Android 12+ never blocks touches to underlying apps.
+ * 2. Compact WRAP_CONTENT touchable floating control dock for Ask / Pause / Stop.
  *
  * Never injects, forwards, or simulates touches into underlying applications.
  */
 class OverlayManager(
     private val context: Context,
+    private val onSendGoal: (String) -> Unit,
+    private val onTogglePause: (Boolean) -> Unit,
     private val onStopRequested: () -> Unit
 ) {
     private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
     private var guidanceWebView: WebView? = null
     private var controlDock: LinearLayout? = null
-    private var isGuidanceInteractive = false
+    private var inputDock: LinearLayout? = null
+    private var isPaused = false
 
     @SuppressLint("SetJavaScriptEnabled")
     fun show(overlayUrl: String) {
@@ -42,18 +44,12 @@ class OverlayManager(
             WindowManager.LayoutParams.TYPE_PHONE
         }
 
-        // Layer 1: Non-touchable full-screen guidance WebView
+        // Layer 1: Permanently non-touchable full-screen guidance WebView
         val webView = WebView(context).apply {
             setBackgroundColor(Color.TRANSPARENT)
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             webViewClient = WebViewClient()
-            webChromeClient = object : WebChromeClient() {
-                override fun onPermissionRequest(request: PermissionRequest?) {
-                    // Only grant audio capture if explicitly requested by the user inside WebView
-                    request?.grant(request.resources)
-                }
-            }
             loadUrl(overlayUrl)
         }
 
@@ -65,24 +61,33 @@ class OverlayManager(
                 WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
                 WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.TRANSLUCENT
-        )
+        ).apply {
+            // Android 12+ (API 31+) blocks touches through overlays with alpha > 0.8f
+            alpha = 0.8f
+        }
         windowManager.addView(webView, guidanceParams)
         guidanceWebView = webView
 
-        // Layer 2: Compact touchable control dock so user can toggle interaction or stop BLIP
+        // Layer 2: Compact touchable control dock (WRAP_CONTENT only; touches outside pass through)
         val dock = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
-            setPadding(16, 12, 16, 12)
+            setPadding(12, 8, 12, 8)
             setBackgroundColor(Color.parseColor("#CC0F172A"))
         }
 
-        val toggleBtn = Button(context).apply {
-            text = "Ask BLIP"
+        val askBtn = Button(context).apply {
+            text = "Ask"
+            textSize = 12f
+            setOnClickListener { toggleInputDock(overlayType) }
+        }
+
+        val pauseBtn = Button(context).apply {
+            text = "Pause"
             textSize = 12f
             setOnClickListener {
-                isGuidanceInteractive = !isGuidanceInteractive
-                text = if (isGuidanceInteractive) "Pass-Through" else "Ask BLIP"
-                updateGuidanceTouchability(isGuidanceInteractive)
+                isPaused = !isPaused
+                text = if (isPaused) "Resume" else "Pause"
+                onTogglePause(isPaused)
             }
         }
 
@@ -92,7 +97,8 @@ class OverlayManager(
             setOnClickListener { onStopRequested() }
         }
 
-        dock.addView(toggleBtn)
+        dock.addView(askBtn)
+        dock.addView(pauseBtn)
         dock.addView(stopBtn)
 
         val dockParams = WindowManager.LayoutParams(
@@ -104,29 +110,81 @@ class OverlayManager(
             PixelFormat.TRANSLUCENT
         ).apply {
             gravity = Gravity.TOP or Gravity.END
-            x = 24
-            y = 120
+            x = 20
+            y = 100
+            alpha = 0.8f
         }
 
         windowManager.addView(dock, dockParams)
         controlDock = dock
     }
 
-    private fun updateGuidanceTouchability(interactive: Boolean) {
-        val webView = guidanceWebView ?: return
-        val params = webView.layoutParams as WindowManager.LayoutParams
-        params.flags = if (interactive) {
-            WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
-                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
-        } else {
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-                WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
-                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
+    private fun toggleInputDock(overlayType: Int) {
+        if (inputDock != null) {
+            hideInputDock()
+            return
         }
-        windowManager.updateViewLayout(webView, params)
+
+        val container = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(16, 12, 16, 12)
+            setBackgroundColor(Color.parseColor("#EE0F172A"))
+        }
+
+        val input = EditText(context).apply {
+            hint = "What do you want to do?"
+            setHintTextColor(Color.LTGRAY)
+            setTextColor(Color.WHITE)
+            minWidth = 420
+            maxWidth = 600
+            isSingleLine = true
+        }
+
+        val sendBtn = Button(context).apply {
+            text = "Go"
+            textSize = 12f
+            setOnClickListener {
+                val goal = input.text?.toString()?.trim().orEmpty()
+                if (goal.isNotEmpty()) {
+                    onSendGoal(goal)
+                }
+                hideInputDock()
+            }
+        }
+
+        val cancelBtn = Button(context).apply {
+            text = "X"
+            textSize = 12f
+            setOnClickListener { hideInputDock() }
+        }
+
+        container.addView(input)
+        container.addView(sendBtn)
+        container.addView(cancelBtn)
+
+        val params = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            overlayType,
+            WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
+            PixelFormat.TRANSLUCENT
+        ).apply {
+            gravity = Gravity.TOP or Gravity.END
+            x = 20
+            y = 220
+        }
+
+        windowManager.addView(container, params)
+        inputDock = container
+    }
+
+    private fun hideInputDock() {
+        inputDock?.let { runCatching { windowManager.removeView(it) } }
+        inputDock = null
     }
 
     fun hide() {
+        hideInputDock()
         guidanceWebView?.let {
             runCatching { windowManager.removeView(it) }
             it.destroy()
