@@ -100,11 +100,17 @@ SENSITIVE_KEYWORDS: Dict[str, Tuple[str, ...]] = {
 
 # Pattern checks (run in-memory only; never logged)
 SENSITIVE_PATTERNS: List[Tuple[str, Pattern[str]]] = [
-    ("CARD_NUMBER_PATTERN", re.compile(r"\b(?:\d[ -]*?){13,19}\b")),
+    ("CARD_NUMBER_PATTERN", re.compile(r"\b(?:\d{4}[ -]?){3}\d{1,7}\b")),
     ("SSN_PATTERN", re.compile(r"\b\d{3}-\d{2}-\d{4}\b")),
-    ("MASKED_INPUT_PATTERN", re.compile(r"[•●\*]{4,}")),
+    ("MASKED_INPUT_PATTERN", re.compile(r"[•●\*]{6,}")),
     ("OTP_CODE_NEAR_LABEL", re.compile(r"\b(?:otp|code|pin)\s*[:#-]?\s*\d{4,8}\b", re.IGNORECASE)),
 ]
+
+
+def _keyword_matches(lowered_text: str, keyword: str) -> bool:
+    if len(keyword) <= 5 and " " not in keyword:
+        return re.search(rf"\b{re.escape(keyword)}\b", lowered_text) is not None
+    return keyword in lowered_text
 
 
 def _luhn_valid(digits: str) -> bool:
@@ -140,7 +146,7 @@ def evaluate_text_privacy(ocr_result: OCRResult) -> PrivacyDecision:
     matched_categories: List[str] = []
 
     for category, keywords in SENSITIVE_KEYWORDS.items():
-        if any(kw in lowered for kw in keywords):
+        if any(_keyword_matches(lowered, kw) for kw in keywords):
             matched_categories.append(category)
 
     for pattern_name, regex in SENSITIVE_PATTERNS:

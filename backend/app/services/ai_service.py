@@ -1,5 +1,6 @@
 """Configurable multimodal AI provider service (Gemini Flash default)."""
 
+import asyncio
 import base64
 import json
 import logging
@@ -66,10 +67,6 @@ class AIService:
         )
 
         b64_image = base64.b64encode(jpeg_bytes).decode("ascii")
-        url = (
-            f"https://generativelanguage.googleapis.com/v1beta/models/"
-            f"{settings.gemini_model}:generateContent"
-        )
         payload = {
             "system_instruction": {"parts": [{"text": SYSTEM_PROMPT}]},
             "contents": [
@@ -87,22 +84,57 @@ class AIService:
             },
         }
 
-        try:
-            async with httpx.AsyncClient(timeout=settings.ai_timeout_seconds) as client:
-                resp = await client.post(
-                    url,
-                    params={"key": settings.gemini_api_key},
-                    json=payload,
+        models_to_try = [settings.gemini_model]
+        if settings.gemini_fallback_model and settings.gemini_fallback_model != settings.gemini_model:
+            models_to_try.append(settings.gemini_fallback_model)
+
+        last_error: Optional[Exception] = None
+        data: Optional[Dict[str, Any]] = None
+
+        async with httpx.AsyncClient(timeout=settings.ai_timeout_seconds) as client:
+            for model_name in models_to_try:
+                url = (
+                    f"https://generativelanguage.googleapis.com/v1beta/models/"
+                    f"{model_name}:generateContent"
                 )
-                resp.raise_for_status()
-                data = resp.json()
-        except httpx.TimeoutException as exc:
-            raise AIProviderError("AI provider request timed out.") from exc
-        except httpx.HTTPStatusError as exc:
-            logger.warning("AI provider HTTP error: %s", exc.response.status_code)
-            raise AIProviderError(f"AI provider returned status {exc.response.status_code}.") from exc
-        except Exception as exc:
-            raise AIProviderError(f"AI provider communication failed: {type(exc).__name__}") from exc
+                for attempt in range(2):
+                    try:
+                        resp = await client.post(
+                            url,
+                            params={"key": settings.gemini_api_key},
+                            json=payload,
+                        )
+                        if resp.status_code in (429, 500, 502, 503, 504):
+                            logger.warning(
+                                "AI model %s returned transient %s (attempt %d); retrying/falling back.",
+                                model_name,
+                                resp.status_code,
+                                attempt + 1,
+                            )
+                            last_error = AIProviderError(f"AI provider returned status {resp.status_code}.")
+                            if attempt == 0:
+                                await asyncio.sleep(0.75)
+                                continue
+                            break
+                        resp.raise_for_status()
+                        data = resp.json()
+                        break
+                    except httpx.TimeoutException as exc:
+                        last_error = AIProviderError("AI provider request timed out.")
+                        if attempt == 0:
+                            await asyncio.sleep(0.5)
+                            continue
+                        break
+                    except httpx.HTTPStatusError as exc:
+                        logger.warning("AI provider HTTP error: %s", exc.response.status_code)
+                        raise AIProviderError(f"AI provider returned status {exc.response.status_code}.") from exc
+                    except Exception as exc:
+                        raise AIProviderError(f"AI provider communication failed: {type(exc).__name__}") from exc
+                if data is not None:
+                    break
+
+        if data is None:
+            raise last_error or AIProviderError("AI provider unavailable.")
 
         try:
             raw_text = data["candidates"][0]["content"]["parts"][0]["text"]

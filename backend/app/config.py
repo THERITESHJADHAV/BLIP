@@ -38,13 +38,14 @@ class Settings(BaseSettings):
     ai_provider: str = "gemini"
     gemini_api_key: str = ""
     gemini_model: str = "gemini-3.5-flash-lite"
+    gemini_fallback_model: str = "gemini-3.1-flash-lite"
     ai_timeout_seconds: float = Field(default=15.0, ge=1.0, le=60.0)
 
     # Privacy & OCR
     ocr_timeout_seconds: float = Field(default=3.0, ge=0.5, le=15.0)
     tesseract_cmd: str = ""
     privacy_fail_closed: bool = True
-    privacy_min_confidence: float = Field(default=0.70, ge=0.0, le=1.0)
+    privacy_min_confidence: float = Field(default=0.45, ge=0.0, le=1.0)
 
     # Cleanup
     cleanup_interval_seconds: int = Field(default=60, ge=10, le=3600)
