@@ -68,23 +68,42 @@ window.BlipOverlay = (() => {
       }
     }
 
-    if (arrow) {
-      const cx = (coords.x + coords.width / 2) * 100;
-      const cy = (coords.y + coords.height / 2) * 100;
+    const arrowLayer = document.getElementById("arrow-layer");
+    if (arrow && arrowLayer) {
+      arrowLayer.setAttribute("viewBox", `0 0 ${vw} ${vh}`);
+      const cx = left + width / 2;
+      const cy = top + height / 2;
       const dir = guidance.arrow_direction || "NONE";
       if (dir === "NONE") {
         arrow.classList.add("hidden");
       } else {
-        const offsets = {
-          UP: [0, 18],
-          DOWN: [0, -18],
-          LEFT: [18, 0],
-          RIGHT: [-18, 0],
-        };
-        const [ox, oy] = offsets[dir] || [0, 0];
-        const sx = Math.max(2, Math.min(98, cx + ox));
-        const sy = Math.max(2, Math.min(98, cy + oy));
-        arrow.setAttribute("d", `M ${sx} ${sy} L ${cx} ${cy}`);
+        const len = Math.max(48, Math.min(vw, vh) * 0.12);
+        let sx = cx;
+        let sy = cy;
+        let ex = cx;
+        let ey = cy;
+        if (dir === "DOWN") {
+          ex = cx;
+          ey = Math.max(12, top - 6);
+          sx = cx;
+          sy = Math.max(8, ey - len);
+        } else if (dir === "UP") {
+          ex = cx;
+          ey = Math.min(vh - 12, top + height + 6);
+          sx = cx;
+          sy = Math.min(vh - 8, ey + len);
+        } else if (dir === "RIGHT") {
+          ex = Math.max(12, left - 6);
+          ey = cy;
+          sx = Math.max(8, ex - len);
+          sy = cy;
+        } else if (dir === "LEFT") {
+          ex = Math.min(vw - 12, left + width + 6);
+          ey = cy;
+          sx = Math.min(vw - 8, ex + len);
+          sy = cy;
+        }
+        arrow.setAttribute("d", `M ${sx.toFixed(1)} ${sy.toFixed(1)} L ${ex.toFixed(1)} ${ey.toFixed(1)}`);
         arrow.classList.remove("hidden");
       }
     }

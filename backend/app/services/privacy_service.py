@@ -168,17 +168,25 @@ def evaluate_text_privacy(ocr_result: OCRResult) -> PrivacyDecision:
             safe_to_send_to_ai=False,
             reason_code="SENSITIVE_CONTENT_DETECTED",
             matched_categories=unique_cats,
-            user_message="Sensitive content detected on screen. BLIP paused AI analysis to protect your privacy.",
+            user_message=(
+                f"Sensitive content detected ({', '.join(unique_cats)}). "
+                "BLIP paused AI analysis to protect your privacy."
+            ),
         )
 
-    # Uncertainty check: if OCR found text but confidence is too low, fail closed
-    if text.strip() and ocr_result.confidence < settings.privacy_min_confidence and settings.privacy_fail_closed:
+    # Uncertainty check: only apply when OCR actually found >= 3 readable words
+    readable_words = [w for w in text.split() if len(w) >= 3 and any(c.isalnum() for c in w)]
+    if (
+        len(readable_words) >= 3
+        and ocr_result.confidence < settings.privacy_min_confidence
+        and settings.privacy_fail_closed
+    ):
         logger.info("Privacy gate blocked uncertain OCR confidence (%.2f).", ocr_result.confidence)
         return PrivacyDecision(
             status=PrivacyStatus.UNCERTAIN,
             safe_to_send_to_ai=False,
             reason_code="LOW_OCR_CONFIDENCE",
-            user_message="Screen text was unclear during privacy check. External AI analysis skipped.",
+            user_message="Screen text was unclear during privacy check (LOW_OCR_CONFIDENCE). External AI analysis skipped.",
         )
 
     return PrivacyDecision(

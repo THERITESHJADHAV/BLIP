@@ -40,7 +40,8 @@ def _run_tesseract_sync(gray_image: np.ndarray, tesseract_cmd: str) -> OCRResult
             conf_val = -1.0
         if word:
             words.append(word)
-            if conf_val >= 0:
+            # Ignore 1-2 char icon/notification badge artifacts or symbol noise
+            if conf_val >= 0 and len(word) >= 3 and any(c.isalnum() for c in word):
                 confidences.append(conf_val / 100.0)
 
     joined = " ".join(words)

@@ -46,10 +46,21 @@ def test_privacy_fails_closed_on_ocr_failure() -> None:
 
 
 def test_privacy_fails_closed_on_low_confidence() -> None:
-    ocr = OCRResult(text="Settings Notifications", confidence=0.35, succeeded=True)
+    ocr = OCRResult(text="Settings Notifications Display Sound", confidence=0.15, succeeded=True)
     decision = evaluate_text_privacy(ocr)
     assert decision.status == PrivacyStatus.UNCERTAIN
     assert decision.safe_to_send_to_ai is False
+
+
+def test_privacy_approves_app_notification_badges() -> None:
+    ocr = OCRResult(
+        text="Messages 3 WhatsApp 12 Gmail 99+ Instagram 5 Settings 1",
+        confidence=0.72,
+        succeeded=True,
+    )
+    decision = evaluate_text_privacy(ocr)
+    assert decision.status == PrivacyStatus.APPROVED
+    assert decision.safe_to_send_to_ai is True
 
 
 def test_privacy_approves_safe_settings_screen() -> None:

@@ -54,15 +54,14 @@ def validate_and_load_image(raw_bytes: bytes, max_bytes: int) -> Tuple[Image.Ima
 
 
 def preprocess_for_ocr(bgr_image: np.ndarray) -> np.ndarray:
-    """Preprocess BGR frame into high-contrast grayscale for local OCR."""
+    """Preprocess BGR frame into fast grayscale for local OCR."""
     gray = cv2.cvtColor(bgr_image, cv2.COLOR_BGR2GRAY)
     h, w = gray.shape[:2]
-    # Upscale small captures slightly to improve OCR accuracy on small UI text
-    if max(h, w) < 1200:
-        scale = 1.5
-        gray = cv2.resize(gray, (int(w * scale), int(h * scale)), interpolation=cv2.INTER_CUBIC)
-    denoised = cv2.bilateralFilter(gray, 5, 50, 50)
-    return denoised
+    max_dim = max(h, w)
+    if max_dim > 900:
+        scale = 900.0 / max_dim
+        gray = cv2.resize(gray, (int(w * scale), int(h * scale)), interpolation=cv2.INTER_AREA)
+    return gray
 
 
 def encode_jpeg_for_ai(pil_image: Image.Image, max_dim: int = 1280, quality: int = 70) -> bytes:

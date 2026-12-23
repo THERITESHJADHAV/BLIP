@@ -57,6 +57,10 @@ class ScreenCaptureService : Service() {
     private var captureJob: Job? = null
     private var activeSession: BlipSession? = null
     private var overlayManager: OverlayManager? = null
+    @Volatile
+    private var forceNextUpload: Boolean = true
+    private var lastFrameSignature: Long = 0L
+    private var lastUploadTimeMs: Long = 0L
 
     private val projectionCallback = object : MediaProjection.Callback() {
         override fun onStop() {
@@ -137,10 +141,16 @@ class ScreenCaptureService : Service() {
                     overlayManager = OverlayManager(
                         context = this@ScreenCaptureService,
                         onSendGoal = { goal ->
-                            serviceScope.launch { backendClient.sendVoiceOrText(session, goal) }
+                            serviceScope.launch {
+                                backendClient.sendVoiceOrText(session, goal)
+                                forceNextUpload = true
+                            }
                         },
                         onTogglePause = { paused ->
-                            serviceScope.launch { backendClient.setPaused(session, paused) }
+                            serviceScope.launch {
+                                backendClient.setPaused(session, paused)
+                                if (!paused) forceNextUpload = true
+                            }
                         },
                         onStopRequested = {
                             stopEverything()
@@ -149,11 +159,21 @@ class ScreenCaptureService : Service() {
                 }
 
                 while (isActive) {
-                    val jpeg = captureCompressedFrame(captureWidth, captureHeight)
-                    if (jpeg != null) {
-                        runCatching { backendClient.uploadFrame(session, jpeg) }
+                    val frameResult = captureCompressedFrame(captureWidth, captureHeight)
+                    if (frameResult != null) {
+                        val (jpeg, signature) = frameResult
+                        val now = System.currentTimeMillis()
+                        val changed = signature != lastFrameSignature
+                        val idleExpired = (now - lastUploadTimeMs) >= BlipConfig.MAX_IDLE_UPLOAD_MS
+
+                        if (forceNextUpload || changed || idleExpired) {
+                            forceNextUpload = false
+                            lastFrameSignature = signature
+                            lastUploadTimeMs = now
+                            runCatching { backendClient.uploadFrame(session, jpeg) }
+                        }
                     }
-                    delay(BlipConfig.CAPTURE_INTERVAL_MS)
+                    delay(BlipConfig.POLL_INTERVAL_MS)
                 }
             } catch (_: Exception) {
                 stopEverything()
@@ -161,7 +181,7 @@ class ScreenCaptureService : Service() {
         }
     }
 
-    private fun captureCompressedFrame(width: Int, height: Int): ByteArray? {
+    private fun captureCompressedFrame(width: Int, height: Int): Pair<ByteArray, Long>? {
         val reader = imageReader ?: return null
         val image = reader.acquireLatestImage() ?: return null
         return try {
@@ -180,10 +200,24 @@ class ScreenCaptureService : Service() {
             val cropped = Bitmap.createBitmap(bitmap, 0, 0, width, height)
             bitmap.recycle()
 
+            // Fast sampled signature across screen center to detect UI transitions immediately
+            var sig = 17L
+            val stepX = maxOf(1, width / 16)
+            val stepY = maxOf(1, height / 24)
+            var y = height / 10
+            while (y < (height * 9) / 10) {
+                var x = width / 10
+                while (x < (width * 9) / 10) {
+                    sig = sig * 31L + (cropped.getPixel(x, y) and 0xF8F8F8)
+                    x += stepX
+                }
+                y += stepY
+            }
+
             ByteArrayOutputStream().use { out ->
                 cropped.compress(Bitmap.CompressFormat.JPEG, BlipConfig.JPEG_QUALITY, out)
                 cropped.recycle()
-                out.toByteArray()
+                Pair(out.toByteArray(), sig)
             }
         } finally {
             image.close()

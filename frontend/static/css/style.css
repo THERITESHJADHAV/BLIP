@@ -16,7 +16,8 @@
   padding: 0;
 }
 
-html, body {
+html,
+body {
   width: 100%;
   height: 100%;
   background: transparent;
@@ -38,10 +39,9 @@ html, body {
   position: absolute;
   border: 3px solid var(--accent);
   border-radius: 12px;
-  background: rgba(56, 189, 248, 0.14);
-  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25), 0 0 18px rgba(56, 189, 248, 0.5);
-  transition: all 0.25s ease;
-  animation: pulseHighlight 1.6s infinite ease-in-out;
+  background: rgba(56, 189, 248, 0.16);
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.28), 0 0 18px rgba(56, 189, 248, 0.55);
+  animation: pulseHighlight 1.4s infinite ease-in-out;
 }
 
 .target-label {
@@ -67,9 +67,11 @@ html, body {
 .guidance-arrow {
   fill: none;
   stroke: var(--accent);
-  stroke-width: 1.4;
-  stroke-dasharray: 2.2 1.2;
-  animation: dashFlow 1s linear infinite;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 10 6;
+  filter: drop-shadow(0 0 4px rgba(56, 189, 248, 0.8));
+  animation: dashFlow 0.8s linear infinite;
 }
 
 /* Touchable floating mascot & controls */
@@ -109,7 +111,9 @@ html, body {
   margin-bottom: 8px;
 }
 
-.state-badge, .privacy-badge, .progress-pill {
+.state-badge,
+.privacy-badge,
+.progress-pill {
   font-size: 10px;
   font-weight: 700;
   padding: 2px 7px;
@@ -180,11 +184,26 @@ html, body {
   background: rgba(148, 163, 184, 0.22);
 }
 
-.btn-primary { background: var(--accent-strong); }
-.btn-secondary { background: #475569; }
-.btn-danger { background: var(--danger); }
-.btn-ghost { background: transparent; border: 1px solid var(--border-glass); }
-.btn-icon.active { background: #0284c7; }
+.btn-primary {
+  background: var(--accent-strong);
+}
+
+.btn-secondary {
+  background: #475569;
+}
+
+.btn-danger {
+  background: var(--danger);
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--border-glass);
+}
+
+.btn-icon.active {
+  background: #0284c7;
+}
 
 .mascot-avatar {
   width: 68px;
@@ -199,30 +218,74 @@ html, body {
   transition: transform 0.2s ease, border-color 0.2s ease;
 }
 
-.mascot-avatar.state-listening { animation: bounceSoft 1s infinite; border-color: #38bdf8; }
-.mascot-avatar.state-thinking { animation: pulseSpin 1.2s infinite; border-color: #a78bfa; }
-.mascot-avatar.state-guiding { border-color: #22c55e; }
-.mascot-avatar.state-privacy_protected { border-color: #f59e0b; }
-.mascot-avatar.state-error { border-color: #ef4444; }
-.mascot-avatar.state-paused { opacity: 0.7; }
+.mascot-avatar.state-listening {
+  animation: bounceSoft 1s infinite;
+  border-color: #38bdf8;
+}
 
-.hidden { display: none !important; }
+.mascot-avatar.state-thinking {
+  animation: pulseSpin 1.2s infinite;
+  border-color: #a78bfa;
+}
+
+.mascot-avatar.state-guiding {
+  border-color: #22c55e;
+}
+
+.mascot-avatar.state-privacy_protected {
+  border-color: #f59e0b;
+}
+
+.mascot-avatar.state-error {
+  border-color: #ef4444;
+}
+
+.mascot-avatar.state-paused {
+  opacity: 0.7;
+}
+
+.hidden {
+  display: none !important;
+}
 
 @keyframes pulseHighlight {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.015); }
+
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.015);
+  }
 }
 
 @keyframes dashFlow {
-  to { stroke-dashoffset: -6.4; }
+  to {
+    stroke-dashoffset: -32;
+  }
 }
 
 @keyframes bounceSoft {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-5px); }
+
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-5px);
+  }
 }
 
 @keyframes pulseSpin {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.06); }
+
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.06);
+  }
 }
