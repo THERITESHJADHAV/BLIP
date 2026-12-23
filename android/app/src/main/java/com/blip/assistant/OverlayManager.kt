@@ -24,6 +24,7 @@ import android.widget.LinearLayout
 class OverlayManager(
     private val context: Context,
     private val onSendGoal: (String) -> Unit,
+    private val onToggleVoice: (Boolean) -> Unit,
     private val onTogglePause: (Boolean) -> Unit,
     private val onStopRequested: () -> Unit
 ) {
@@ -32,6 +33,7 @@ class OverlayManager(
     private var controlDock: LinearLayout? = null
     private var inputDock: LinearLayout? = null
     private var isPaused = false
+    private var isVoiceEnabled = true
 
     @SuppressLint("SetJavaScriptEnabled")
     fun show(overlayUrl: String) {
@@ -86,6 +88,16 @@ class OverlayManager(
             setOnClickListener { toggleInputDock(overlayType) }
         }
 
+        val voiceBtn = Button(context).apply {
+            text = "Mute"
+            textSize = 12f
+            setOnClickListener {
+                isVoiceEnabled = !isVoiceEnabled
+                text = if (isVoiceEnabled) "Mute" else "Unmute"
+                onToggleVoice(isVoiceEnabled)
+            }
+        }
+
         val pauseBtn = Button(context).apply {
             text = "Pause"
             textSize = 12f
@@ -103,6 +115,7 @@ class OverlayManager(
         }
 
         dock.addView(askBtn)
+        dock.addView(voiceBtn)
         dock.addView(pauseBtn)
         dock.addView(stopBtn)
 

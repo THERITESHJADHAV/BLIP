@@ -14,6 +14,11 @@ data class BlipSession(
     val overlayUrl: String
 )
 
+data class GuidanceResult(
+    val state: String,
+    val instruction: String
+)
+
 /**
  * Secure HTTP client for BLIP backend communication.
  * Only sends authorized screen frames and session lifecycle requests.
@@ -52,7 +57,7 @@ class BackendClient(
         }
     }
 
-    fun uploadFrame(session: BlipSession, jpegBytes: ByteArray): Boolean {
+    fun uploadFrame(session: BlipSession, jpegBytes: ByteArray): GuidanceResult? {
         val multipart = MultipartBody.Builder()
             .setType(MultipartBody.FORM)
             .addFormDataPart(
@@ -69,11 +74,19 @@ class BackendClient(
             .build()
 
         http.newCall(request).execute().use { resp ->
-            return resp.isSuccessful
+            if (!resp.isSuccessful) return null
+            val bodyStr = resp.body?.string() ?: return null
+            return runCatching {
+                val json = JSONObject(bodyStr)
+                GuidanceResult(
+                    state = json.optString("state", ""),
+                    instruction = json.optString("instruction", "")
+                )
+            }.getOrNull()
         }
     }
 
-    fun sendVoiceOrText(session: BlipSession, transcript: String): Boolean {
+    fun sendVoiceOrText(session: BlipSession, transcript: String): GuidanceResult? {
         val bodyJson = JSONObject().apply {
             put("transcript", transcript)
             put("is_voice", false)
@@ -85,8 +98,16 @@ class BackendClient(
             .build()
 
         return runCatching {
-            http.newCall(request).execute().use { it.isSuccessful }
-        }.getOrDefault(false)
+            http.newCall(request).execute().use { resp ->
+                if (!resp.isSuccessful) return@use null
+                val bodyStr = resp.body?.string() ?: return@use null
+                val json = JSONObject(bodyStr)
+                GuidanceResult(
+                    state = json.optString("state", ""),
+                    instruction = json.optString("instruction", "")
+                )
+            }
+        }.getOrNull()
     }
 
     fun setPaused(session: BlipSession, paused: Boolean): Boolean {

@@ -6,6 +6,7 @@
   let sessionId = params.get("session_id") || "";
   let sessionToken = params.get("token") || "";
   let isPaused = false;
+  let lastSpokenInstruction = "";
 
   async function ensureSession() {
     if (sessionId && sessionToken) return true;
@@ -25,7 +26,12 @@
     if (msg.type === "pong") return;
     if (msg.guidance) {
       window.BlipOverlay.renderGuidance(msg.guidance);
-      if (msg.guidance.instruction && msg.guidance.state !== "PAUSED") {
+      if (
+        msg.guidance.instruction &&
+        msg.guidance.state !== "PAUSED" &&
+        msg.guidance.instruction !== lastSpokenInstruction
+      ) {
+        lastSpokenInstruction = msg.guidance.instruction;
         window.BlipVoice.speak(msg.guidance.instruction);
       }
     }

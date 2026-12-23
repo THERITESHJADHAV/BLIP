@@ -17,6 +17,7 @@ import android.media.projection.MediaProjection
 import android.media.projection.MediaProjectionManager
 import android.os.Build
 import android.os.IBinder
+import android.speech.tts.TextToSpeech
 import android.util.DisplayMetrics
 import android.view.WindowManager
 import androidx.core.app.NotificationCompat
@@ -30,6 +31,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
+import java.util.Locale
 
 /**
  * Foreground service managing explicit MediaProjection screen capture.
@@ -57,6 +59,12 @@ class ScreenCaptureService : Service() {
     private var captureJob: Job? = null
     private var activeSession: BlipSession? = null
     private var overlayManager: OverlayManager? = null
+    private var tts: TextToSpeech? = null
+    @Volatile
+    private var ttsReady: Boolean = false
+    @Volatile
+    private var voiceEnabled: Boolean = true
+    private var lastSpokenInstruction: String = ""
     @Volatile
     private var forceNextUpload: Boolean = true
     private var lastFrameSignature: Long = 0L
@@ -67,6 +75,25 @@ class ScreenCaptureService : Service() {
             // System or user revoked MediaProjection permission
             stopEverything()
         }
+    }
+
+    override fun onCreate() {
+        super.onCreate()
+        tts = TextToSpeech(this) { status ->
+            if (status == TextToSpeech.SUCCESS) {
+                tts?.language = Locale.US
+                tts?.setSpeechRate(1.0f)
+                ttsReady = true
+            }
+        }
+    }
+
+    private fun speakGuidance(result: GuidanceResult?) {
+        if (result == null || !voiceEnabled || !ttsReady) return
+        val text = result.instruction.trim()
+        if (text.isEmpty() || result.state == "PAUSED" || text == lastSpokenInstruction) return
+        lastSpokenInstruction = text
+        tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "blip_tts")
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -142,14 +169,27 @@ class ScreenCaptureService : Service() {
                         context = this@ScreenCaptureService,
                         onSendGoal = { goal ->
                             serviceScope.launch {
-                                backendClient.sendVoiceOrText(session, goal)
+                                val res = backendClient.sendVoiceOrText(session, goal)
+                                speakGuidance(res)
                                 forceNextUpload = true
+                            }
+                        },
+                        onToggleVoice = { enabled ->
+                            voiceEnabled = enabled
+                            if (!enabled) {
+                                tts?.stop()
+                            } else {
+                                lastSpokenInstruction = ""
                             }
                         },
                         onTogglePause = { paused ->
                             serviceScope.launch {
                                 backendClient.setPaused(session, paused)
-                                if (!paused) forceNextUpload = true
+                                if (paused) {
+                                    tts?.stop()
+                                } else {
+                                    forceNextUpload = true
+                                }
                             }
                         },
                         onStopRequested = {
@@ -170,7 +210,8 @@ class ScreenCaptureService : Service() {
                             forceNextUpload = false
                             lastFrameSignature = signature
                             lastUploadTimeMs = now
-                            runCatching { backendClient.uploadFrame(session, jpeg) }
+                            val guidance = runCatching { backendClient.uploadFrame(session, jpeg) }.getOrNull()
+                            speakGuidance(guidance)
                         }
                     }
                     delay(BlipConfig.POLL_INTERVAL_MS)
@@ -282,6 +323,10 @@ class ScreenCaptureService : Service() {
     }
 
     override fun onDestroy() {
+        tts?.stop()
+        tts?.shutdown()
+        tts = null
+        ttsReady = false
         super.onDestroy()
         serviceScope.cancel()
     }
