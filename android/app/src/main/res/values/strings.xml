@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_title">BLIP</string>
+    <string name="app_subtitle">Privacy-first Android screen guidance assistant. BLIP never controls your phone.</string>
+    <string name="goal_hint">What do you need help with? (optional)</string>
+    <string name="btn_start">Start BLIP Guidance</string>
+    <string name="btn_stop">Stop BLIP</string>
+    <string name="status_idle">Ready. Tap Start to grant screen guidance permissions.</string>
+    <string name="status_grant_overlay">Please grant Display Over Other Apps permission, then tap Start again.</string>
+    <string name="status_active">BLIP guidance is active.</string>
+    <string name="status_permission_denied">Screen capture permission was not granted.</string>
+    <string name="status_stopped">BLIP stopped.</string>
+</resources>

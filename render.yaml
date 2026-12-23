@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: blip-backend
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: uvicorn backend.app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: PRIVACY_FAIL_CLOSED
+        value: "true"
+      - key: SESSION_SECRET_KEY
+        generateValue: true
+      - key: GEMINI_API_KEY
+        sync: false

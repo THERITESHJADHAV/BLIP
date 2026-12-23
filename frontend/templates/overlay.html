@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BLIP Guidance Overlay</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <!-- Non-touchable full-screen visual guidance layer -->
+  <div id="guidance-layer" class="guidance-layer" aria-hidden="true">
+    <div id="highlight-box" class="highlight-box hidden">
+      <span id="target-label" class="target-label hidden"></span>
+    </div>
+    <svg id="arrow-layer" class="arrow-layer" viewBox="0 0 100 100" preserveAspectRatio="none">
+      <defs>
+        <marker id="arrowhead" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+          <polygon points="0 0, 6 3, 0 6" fill="#38bdf8" />
+        </marker>
+      </defs>
+      <path id="guidance-arrow" class="guidance-arrow hidden" d="" marker-end="url(#arrowhead)" />
+    </svg>
+  </div>
+
+  <!-- Touchable floating mascot & controls region -->
+  <div id="mascot-dock" class="mascot-dock" role="region" aria-label="BLIP Assistant Controls">
+    <div id="instruction-bubble" class="instruction-bubble">
+      <div class="bubble-header">
+        <span id="state-badge" class="state-badge">IDLE</span>
+        <span id="privacy-badge" class="privacy-badge approved">Privacy OK</span>
+        <span id="progress-pill" class="progress-pill">Step 0</span>
+      </div>
+      <p id="instruction-text" class="instruction-text">
+        Hi! I'm BLIP. Tell me what you'd like to do on your screen.
+      </p>
+      <div id="task-input-row" class="task-input-row">
+        <input id="goal-input" type="text" placeholder="Type a task or tap Mic..." maxlength="400" aria-label="Task description" />
+        <button id="btn-send-goal" class="btn btn-primary" type="button">Ask</button>
+      </div>
+      <div class="controls-row">
+        <button id="btn-mic" class="btn btn-icon" type="button" title="Speak task (user-initiated)">Mic</button>
+        <button id="btn-voice-toggle" class="btn btn-icon" type="button" title="Toggle spoken instructions">TTS On</button>
+        <button id="btn-pause-resume" class="btn btn-secondary" type="button">Pause</button>
+        <button id="btn-stop" class="btn btn-danger" type="button">Stop</button>
+        <button id="btn-minimize" class="btn btn-ghost" type="button" title="Minimize">_</button>
+      </div>
+    </div>
+
+    <button id="mascot-avatar" class="mascot-avatar state-idle" type="button" aria-label="BLIP Mascot">
+      <svg class="mascot-svg" viewBox="0 0 120 120" width="64" height="64">
+        <defs>
+          <linearGradient id="bodyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#38bdf8"/>
+            <stop offset="100%" stop-color="#2563eb"/>
+          </linearGradient>
+        </defs>
+        <line x1="60" y1="10" x2="60" y2="24" stroke="#93c5fd" stroke-width="5" stroke-linecap="round"/>
+        <circle id="mascot-antenna" cx="60" cy="9" r="6" fill="#38bdf8"/>
+        <rect x="20" y="24" width="80" height="74" rx="30" fill="url(#bodyGrad)"/>
+        <rect x="30" y="40" width="60" height="34" rx="14" fill="#0f172a"/>
+        <circle id="eye-left" class="eye" cx="46" cy="57" r="6" fill="#38bdf8"/>
+        <circle id="eye-right" class="eye" cx="74" cy="57" r="6" fill="#38bdf8"/>
+        <path id="mascot-mouth" d="M 48 82 Q 60 89 72 82" fill="none" stroke="#e0f2fe" stroke-width="3.5" stroke-linecap="round"/>
+      </svg>
+    </button>
+  </div>
+
+  <script src="/static/js/mascot.js"></script>
+  <script src="/static/js/overlay.js"></script>
+  <script src="/static/js/voice.js"></script>
+  <script src="/static/js/websocket.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

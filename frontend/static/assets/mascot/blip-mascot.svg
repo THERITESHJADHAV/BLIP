@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="BLIP Mascot">
+  <defs>
+    <linearGradient id="blipBody" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#2563eb"/>
+    </linearGradient>
+    <linearGradient id="blipVisor" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+  </defs>
+  <line x1="60" y1="12" x2="60" y2="26" stroke="#60a5fa" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="60" cy="10" r="6" fill="#38bdf8"/>
+  <rect x="20" y="26" width="80" height="72" rx="32" fill="url(#blipBody)"/>
+  <rect x="30" y="42" width="60" height="34" rx="14" fill="url(#blipVisor)"/>
+  <circle cx="46" cy="59" r="6" fill="#38bdf8"/>
+  <circle cx="74" cy="59" r="6" fill="#38bdf8"/>
+  <path d="M 48 84 Q 60 91 72 84" fill="none" stroke="#e0f2fe" stroke-width="3.5" stroke-linecap="round"/>
+</svg>
