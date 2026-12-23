@@ -29,7 +29,7 @@ window.BlipOverlay = (() => {
     if (progressPill) {
       const step = guidance.step_index ?? 0;
       const total = guidance.total_steps_estimate;
-      progressPill.textContent = total ? `Step ${step}/${total}` : `Step ${step}`;
+      progressPill.textContent = total && step <= total ? `Step ${step}/${total}` : `Step ${step}`;
     }
 
     if (window.BlipMascot && guidance.state) {
@@ -76,10 +76,10 @@ window.BlipOverlay = (() => {
         arrow.classList.add("hidden");
       } else {
         const offsets = {
-          UP: [0, 12],
-          DOWN: [0, -12],
-          LEFT: [12, 0],
-          RIGHT: [-12, 0],
+          UP: [0, 18],
+          DOWN: [0, -18],
+          LEFT: [18, 0],
+          RIGHT: [-18, 0],
         };
         const [ox, oy] = offsets[dir] || [0, 0];
         const sx = Math.max(2, Math.min(98, cx + ox));

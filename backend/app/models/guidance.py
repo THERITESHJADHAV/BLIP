@@ -78,7 +78,7 @@ class GuidanceResponse(BaseModel):
     @model_validator(mode="after")
     def enforce_uncertainty_and_privacy(self) -> "GuidanceResponse":
         # If target is uncertain, coordinates must be null rather than invented.
-        if self.target_coordinates is not None and self.target_confidence < 0.45:
+        if self.target_coordinates is not None and self.target_confidence < 0.25:
             self.target_coordinates = None
             self.arrow_direction = ArrowDirection.NONE
         if self.privacy_status != PrivacyStatus.APPROVED:

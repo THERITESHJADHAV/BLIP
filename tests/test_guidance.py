@@ -15,7 +15,7 @@ from backend.app.utils.coordinate_utils import infer_arrow_direction, normalize_
 
 
 def test_coordinate_normalization_bounds_and_uncertainty() -> None:
-    assert normalize_coordinates(0.1, 0.2, 0.3, 0.2, confidence=0.30) is None
+    assert normalize_coordinates(0.1, 0.2, 0.3, 0.2, confidence=0.20) is None
     coords = normalize_coordinates(0.8, 0.8, 0.5, 0.5, confidence=0.90)
     assert coords is not None
     assert coords.x == 0.8

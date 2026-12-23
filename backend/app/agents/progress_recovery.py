@@ -36,6 +36,16 @@ class ProgressRecoveryAgent:
             and not guidance.requires_clarification
         ):
             guidance.progress_message = guidance.progress_message or "Waiting for your action on this screen."
+            # Keep previous highlight/arrow visible on unchanged screen if new response omitted coordinates
+            if (
+                guidance.target_coordinates is None
+                and session.last_guidance is not None
+                and session.last_guidance.target_coordinates is not None
+            ):
+                guidance.target_coordinates = session.last_guidance.target_coordinates
+                guidance.target_confidence = session.last_guidance.target_confidence
+                guidance.arrow_direction = session.last_guidance.arrow_direction
+                guidance.target_label = guidance.target_label or session.last_guidance.target_label
 
         return guidance
 

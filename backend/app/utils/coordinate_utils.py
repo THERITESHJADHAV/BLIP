@@ -11,7 +11,7 @@ def normalize_coordinates(
     width: float,
     height: float,
     confidence: float,
-    min_confidence: float = 0.45,
+    min_confidence: float = 0.25,
 ) -> Optional[TargetCoordinates]:
     """Validate and clamp normalized [0, 1] coordinates; return None if uncertain."""
     if confidence < min_confidence:
