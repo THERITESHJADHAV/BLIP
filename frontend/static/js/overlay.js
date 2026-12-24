@@ -6,7 +6,17 @@ window.BlipOverlay = (() => {
   let lastGuidance = null;
 
   function renderGuidance(guidance) {
-    lastGuidance = guidance || null;
+    if (!guidance) return;
+
+    // Transitional processing states (OBSERVING / THINKING): animate mascot without clearing current highlight/instruction
+    if (guidance.state === "OBSERVING" || guidance.state === "THINKING") {
+      if (window.BlipMascot) {
+        window.BlipMascot.setState(guidance.state);
+      }
+      return;
+    }
+
+    lastGuidance = guidance;
     const box = document.getElementById("highlight-box");
     const label = document.getElementById("target-label");
     const arrow = document.getElementById("guidance-arrow");
@@ -14,10 +24,17 @@ window.BlipOverlay = (() => {
     const privacyBadge = document.getElementById("privacy-badge");
     const progressPill = document.getElementById("progress-pill");
 
-    if (!guidance) return;
-
     if (instructionEl && guidance.instruction) {
+      const changed = instructionEl.textContent !== guidance.instruction;
       instructionEl.textContent = guidance.instruction;
+      if (changed) {
+        const bubble = document.getElementById("instruction-bubble");
+        if (bubble) {
+          bubble.classList.remove("bubble-refresh");
+          void bubble.offsetWidth;
+          bubble.classList.add("bubble-refresh");
+        }
+      }
     }
 
     if (privacyBadge) {

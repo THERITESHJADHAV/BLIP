@@ -224,14 +224,32 @@ async def upload_frame(
     record, _ = _authorize(session_id, authorization, token)
     settings = get_settings()
 
+    async def _broadcast_stage(stage_state: MascotState, stage_msg: str) -> None:
+        await ws_manager.broadcast(
+            session_id,
+            WebSocketGuidanceMessage(
+                type="status",
+                session_id=session_id,
+                session_state=record.state,
+                guidance=GuidanceResponse(
+                    state=stage_state,
+                    instruction=stage_msg,
+                    privacy_status=PrivacyStatus.APPROVED,
+                    step_index=record.current_step_index,
+                ),
+            ),
+        )
+
     try:
         if frame is not None:
             raw_bytes = await frame.read(settings.max_frame_bytes + 1)
-            guidance = await frame_service.handle_frame_bytes(record, raw_bytes)
+            guidance = await frame_service.handle_frame_bytes(record, raw_bytes, on_stage=_broadcast_stage)
         else:
             body = await request.json()
             req_model = FrameUploadRequest.model_validate(body)
-            guidance = await frame_service.handle_frame_base64(record, req_model.image_base64)
+            guidance = await frame_service.handle_frame_base64(
+                record, req_model.image_base64, on_stage=_broadcast_stage
+            )
     except ImageValidationError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
     except HTTPException:

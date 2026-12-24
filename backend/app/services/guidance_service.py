@@ -1,7 +1,7 @@
 """Guidance orchestration service coordinating the 8 logical agent modules."""
 
 import time
-from typing import Optional
+from typing import Awaitable, Callable, Optional
 
 from PIL import Image
 import numpy as np
@@ -29,6 +29,7 @@ class GuidanceService:
         session: SessionRecord,
         pil_image: Image.Image,
         bgr_image: np.ndarray,
+        on_stage: Optional[Callable[[MascotState, str], Awaitable[None]]] = None,
     ) -> GuidanceResponse:
         started = time.perf_counter()
 
@@ -50,6 +51,8 @@ class GuidanceService:
             )
 
         # 1. MANDATORY: Local fail-closed privacy screening before ANY external AI request
+        if on_stage is not None:
+            await on_stage(MascotState.OBSERVING, "Observing screen...")
         privacy_decision = await privacy_security_agent.inspect_frame(bgr_image)
         if not privacy_decision.safe_to_send_to_ai:
             guidance = privacy_security_agent.build_privacy_blocked_response(
@@ -68,6 +71,8 @@ class GuidanceService:
             return missing_goal
 
         # 3. Privacy approved -> compress in-memory JPEG and invoke multimodal AI
+        if on_stage is not None:
+            await on_stage(MascotState.THINKING, "Thinking...")
         jpeg_bytes = encode_jpeg_for_ai(pil_image)
         try:
             ai_payload = await ai_service.analyze_screen_and_guide(
