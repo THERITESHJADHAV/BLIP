@@ -51,7 +51,7 @@ class ScreenCaptureService : Service() {
     }
 
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private val backendClient = BackendClient()
+    private lateinit var backendClient: BackendClient
 
     private var mediaProjection: MediaProjection? = null
     private var virtualDisplay: VirtualDisplay? = null
@@ -79,6 +79,7 @@ class ScreenCaptureService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        backendClient = BackendClient(BlipConfig.getBackendUrl(this))
         tts = TextToSpeech(this) { status ->
             if (status == TextToSpeech.SUCCESS) {
                 tts?.language = Locale.US

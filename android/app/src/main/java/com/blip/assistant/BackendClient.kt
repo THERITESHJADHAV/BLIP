@@ -24,7 +24,7 @@ data class GuidanceResult(
  * Only sends authorized screen frames and session lifecycle requests.
  */
 class BackendClient(
-    private val baseUrl: String = BlipConfig.backendBaseUrl
+    private val baseUrl: String = BlipConfig.defaultBackendBaseUrl
 ) {
     private val http = OkHttpClient.Builder()
         .connectTimeout(10, TimeUnit.SECONDS)

@@ -19,6 +19,7 @@ import androidx.appcompat.app.AppCompatActivity
  */
 class MainActivity : AppCompatActivity() {
 
+    private lateinit var backendUrlInput: EditText
     private lateinit var goalInput: EditText
     private lateinit var statusText: TextView
 
@@ -49,12 +50,18 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
+        backendUrlInput = findViewById(R.id.input_backend_url)
+        backendUrlInput.setText(BlipConfig.getBackendUrl(this))
         goalInput = findViewById(R.id.input_goal)
         statusText = findViewById(R.id.text_status)
         val startBtn: Button = findViewById(R.id.btn_start_blip)
         val stopBtn: Button = findViewById(R.id.btn_stop_blip)
 
         startBtn.setOnClickListener {
+            val enteredUrl = backendUrlInput.text?.toString()?.trim().orEmpty()
+            if (enteredUrl.isNotEmpty()) {
+                BlipConfig.saveBackendUrl(this, enteredUrl)
+            }
             if (!Settings.canDrawOverlays(this)) {
                 val overlayIntent = Intent(
                     Settings.ACTION_MANAGE_OVERLAY_PERMISSION,

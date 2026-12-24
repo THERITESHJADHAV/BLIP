@@ -15,7 +15,7 @@ android {
         versionName = "0.1.0"
 
         // Default to Android emulator localhost; override in production with HTTPS/WSS URL
-        buildConfigField("String", "BLIP_BACKEND_URL", "\"http://192.168.0.103:8000\"")
+        buildConfigField("String", "BLIP_BACKEND_URL", "\"http://192.168.0.100:8000\"")
     }
 
     buildTypes {
