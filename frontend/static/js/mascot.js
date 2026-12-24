@@ -25,14 +25,8 @@ window.BlipMascot = (() => {
 
     const avatar = document.getElementById("mascot-avatar");
     const badge = document.getElementById("state-badge");
-    const eyeLeft = document.getElementById("eye-left");
-    const eyeRight = document.getElementById("eye-right");
-    const antenna = document.getElementById("mascot-antenna");
 
     if (badge) badge.textContent = normalized;
-    if (avatar) {
-      avatar.className = `mascot-avatar state-${normalized.toLowerCase()}`;
-    }
 
     const colorMap = {
       IDLE: "#38bdf8",
@@ -49,9 +43,15 @@ window.BlipMascot = (() => {
     };
 
     const color = colorMap[normalized] || "#38bdf8";
-    if (eyeLeft) eyeLeft.setAttribute("fill", color);
-    if (eyeRight) eyeRight.setAttribute("fill", color);
-    if (antenna) antenna.setAttribute("fill", color);
+    if (avatar) {
+      avatar.className = `mascot-avatar state-${normalized.toLowerCase()}`;
+      avatar.style.borderColor = "transparent";
+      avatar.style.boxShadow = "none";
+      const img = document.getElementById("mascot-img");
+      if (img) {
+        img.style.filter = `drop-shadow(0 0 8px ${color}aa) drop-shadow(0 4px 10px rgba(2, 6, 23, 0.55))`;
+      }
+    }
   }
 
   function getState() {

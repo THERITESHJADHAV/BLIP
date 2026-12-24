@@ -49,8 +49,10 @@ class OverlayManager(
         // Layer 1: Permanently non-touchable full-screen guidance WebView
         val webView = WebView(context).apply {
             setBackgroundColor(Color.TRANSPARENT)
+            clearCache(true)
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
+            settings.cacheMode = android.webkit.WebSettings.LOAD_NO_CACHE
             webViewClient = WebViewClient()
             loadUrl(overlayUrl)
         }
@@ -84,13 +86,15 @@ class OverlayManager(
 
         val askBtn = Button(context).apply {
             text = "Ask"
-            textSize = 12f
+            textSize = 11f
+            isSingleLine = true
             setOnClickListener { toggleInputDock(overlayType) }
         }
 
         val voiceBtn = Button(context).apply {
             text = "Mute"
-            textSize = 12f
+            textSize = 11f
+            isSingleLine = true
             setOnClickListener {
                 isVoiceEnabled = !isVoiceEnabled
                 text = if (isVoiceEnabled) "Mute" else "Unmute"
@@ -100,7 +104,8 @@ class OverlayManager(
 
         val pauseBtn = Button(context).apply {
             text = "Pause"
-            textSize = 12f
+            textSize = 11f
+            isSingleLine = true
             setOnClickListener {
                 isPaused = !isPaused
                 text = if (isPaused) "Resume" else "Pause"
@@ -110,7 +115,8 @@ class OverlayManager(
 
         val stopBtn = Button(context).apply {
             text = "Stop"
-            textSize = 12f
+            textSize = 11f
+            isSingleLine = true
             setOnClickListener { onStopRequested() }
         }
 
