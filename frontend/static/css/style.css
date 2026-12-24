@@ -206,8 +206,9 @@ body {
 }
 
 .mascot-avatar {
-  width: 76px;
-  height: 76px;
+  position: relative;
+  width: 88px;
+  height: 88px;
   border-radius: 0;
   border: none;
   background: transparent;
@@ -219,89 +220,191 @@ body {
   margin: 0;
   cursor: pointer;
   box-shadow: none;
-  transition: transform 0.2s ease, filter 0.2s ease;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
 }
 
-.mascot-img {
-  width: 76px;
-  height: 76px;
-  max-width: 76px;
-  max-height: 76px;
-  object-fit: contain;
-  display: block;
-  image-rendering: pixelated;
+.puppy-stage {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  overflow: visible;
   pointer-events: none;
+  transition: filter 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
   filter: drop-shadow(0 4px 10px rgba(2, 6, 23, 0.55));
 }
 
-.mascot-avatar.state-listening {
-  animation: bounceSoft 1s infinite;
-  border-color: #38bdf8;
+.puppy-layer,
+.puppy-head-wrap {
+  position: absolute;
+  inset: 0;
+  width: 96px;
+  height: 96px;
+  overflow: visible;
+  pointer-events: none;
+  image-rendering: pixelated;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.mascot-avatar.state-thinking {
-  animation: pulseSpin 1.2s infinite;
-  border-color: #a78bfa;
-}
+.puppy-body { transform-origin: 48% 84%; }
+.puppy-tail { transform-origin: 69% 77%; }
+.puppy-head-wrap { transform-origin: 46% 56%; }
 
-.mascot-avatar.state-guiding {
-  border-color: #22c55e;
+.puppy-lid {
+  position: absolute;
+  width: 9px;
+  height: 8px;
+  background: #E8B15A;
+  border-bottom: 2px solid #4A2511;
+  border-radius: 2px;
+  top: 33px;
 }
+.puppy-lid-left { left: 30px; }
+.puppy-lid-right { left: 48px; }
 
-.mascot-avatar.state-privacy_protected {
-  border-color: #f59e0b;
-}
+/* Natural, calm, puppy-like animations for all 11 states */
+.mascot-avatar.state-idle .puppy-body { animation: pBodyBreathe 3.8s ease-in-out infinite; }
+.mascot-avatar.state-idle .puppy-head-wrap { animation: pHeadBreathe 3.8s ease-in-out infinite; }
+.mascot-avatar.state-idle .puppy-tail { animation: pTailSlow 2.2s ease-in-out infinite; }
 
-.mascot-avatar.state-error {
-  border-color: #ef4444;
-}
+.mascot-avatar.state-listening .puppy-stage { animation: pStageListen 1.8s ease-in-out infinite; }
+.mascot-avatar.state-listening .puppy-head-wrap { animation: pHeadListen 1.8s ease-in-out infinite; }
+.mascot-avatar.state-listening .puppy-tail { animation: pTailHappy 0.75s ease-in-out infinite; }
 
-.mascot-avatar.state-paused {
-  opacity: 0.7;
-}
+.mascot-avatar.state-observing .puppy-head-wrap { animation: pHeadScan 3.4s ease-in-out infinite; }
+.mascot-avatar.state-observing .puppy-body { animation: pBodyBreathe 3.4s ease-in-out infinite; }
+.mascot-avatar.state-observing .puppy-tail { animation: pTailSlow 1.9s ease-in-out infinite; }
+
+.mascot-avatar.state-thinking .puppy-head-wrap { animation: pHeadThink 3.2s ease-in-out infinite; }
+.mascot-avatar.state-thinking .puppy-body { animation: pBodyBreathe 3.6s ease-in-out infinite; }
+.mascot-avatar.state-thinking .puppy-tail { animation: pTailSlow 2.8s ease-in-out infinite; }
+
+.mascot-avatar.state-guiding .puppy-stage { animation: pStageGuide 2.0s ease-in-out infinite; }
+.mascot-avatar.state-guiding .puppy-head-wrap { animation: pHeadGuide 2.0s ease-in-out infinite; }
+.mascot-avatar.state-guiding .puppy-tail { animation: pTailHappy 0.75s ease-in-out infinite; }
+
+.mascot-avatar.state-waiting .puppy-head-wrap { animation: pHeadWait 3.6s ease-in-out infinite; }
+.mascot-avatar.state-waiting .puppy-body { animation: pBodyBreathe 3.6s ease-in-out infinite; }
+.mascot-avatar.state-waiting .puppy-tail { animation: pTailSlow 2.4s ease-in-out infinite; }
+
+.mascot-avatar.state-clarifying .puppy-head-wrap { animation: pHeadClarify 2.8s ease-in-out infinite; }
+.mascot-avatar.state-clarifying .puppy-body { animation: pBodyBreathe 3.2s ease-in-out infinite; }
+
+.mascot-avatar.state-paused { opacity: 0.72; transform: translateY(5px) scale(0.95); }
+.mascot-avatar.state-paused .puppy-body { animation: pBodyBreathe 4.4s ease-in-out infinite; }
+.mascot-avatar.state-paused .puppy-head-wrap { transform: translateY(2px) rotate(-5deg); }
+.mascot-avatar.state-paused .puppy-tail { transform: rotate(16deg); }
+
+.mascot-avatar.state-privacy_protected .puppy-stage { animation: pStageAlert 2.2s ease-in-out infinite; }
+.mascot-avatar.state-privacy_protected .puppy-head-wrap { animation: pHeadScan 2.6s ease-in-out infinite; }
+
+.mascot-avatar.state-completed .puppy-stage { animation: pStageJump 1.4s ease-in-out infinite; }
+.mascot-avatar.state-completed .puppy-head-wrap { animation: pHeadCelebrate 1.4s ease-in-out infinite; }
+.mascot-avatar.state-completed .puppy-tail { animation: pTailHappy 0.55s ease-in-out infinite; }
+
+.mascot-avatar.state-error .puppy-stage { animation: pStageError 1.2s ease-in-out infinite; }
+.mascot-avatar.state-error .puppy-head-wrap { animation: pHeadError 1.2s ease-in-out infinite; }
 
 .hidden {
   display: none !important;
 }
 
 @keyframes pulseHighlight {
-
-  0%,
-  100% {
-    transform: scale(1);
-  }
-
-  50% {
-    transform: scale(1.015);
-  }
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.015); }
 }
 
 @keyframes dashFlow {
-  to {
-    stroke-dashoffset: -32;
-  }
+  to { stroke-dashoffset: -32; }
 }
 
-@keyframes bounceSoft {
-
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-
-  50% {
-    transform: translateY(-5px);
-  }
+@keyframes pBodyBreathe {
+  0%, 100% { transform: scale(1, 1); }
+  50% { transform: scale(1.025, 0.975); }
 }
 
-@keyframes pulseSpin {
+@keyframes pHeadBreathe {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(1.2px); }
+}
 
-  0%,
-  100% {
-    transform: scale(1);
-  }
+@keyframes pTailSlow {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(12deg); }
+}
 
-  50% {
-    transform: scale(1.06);
-  }
+@keyframes pTailHappy {
+  0%, 100% { transform: rotate(-10deg); }
+  50% { transform: rotate(18deg); }
+}
+
+@keyframes pStageListen {
+  0%, 100% { transform: translateY(0); }
+  35% { transform: translateY(-4px); }
+  65% { transform: translateY(-4px); }
+}
+
+@keyframes pHeadListen {
+  0%, 100% { transform: rotate(0deg); }
+  30%, 65% { transform: rotate(8deg) translateY(-1px); }
+}
+
+@keyframes pHeadScan {
+  0%, 100% { transform: rotate(0deg); }
+  25%, 40% { transform: rotate(-8deg) translateX(-1px); }
+  65%, 80% { transform: rotate(8deg) translateX(1px); }
+}
+
+@keyframes pHeadThink {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  30%, 70% { transform: rotate(-13deg) translateY(-1px); }
+}
+
+@keyframes pStageGuide {
+  0%, 100% { transform: translateY(0); }
+  45% { transform: translateY(-4px); }
+}
+
+@keyframes pHeadGuide {
+  0%, 100% { transform: rotate(0deg); }
+  45% { transform: rotate(6deg) translateY(-1px); }
+}
+
+@keyframes pHeadWait {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(4deg); }
+}
+
+@keyframes pHeadClarify {
+  0%, 100% { transform: rotate(0deg); }
+  25%, 45% { transform: rotate(12deg); }
+  65%, 85% { transform: rotate(-9deg); }
+}
+
+@keyframes pStageAlert {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.04) translateY(-2px); }
+}
+
+@keyframes pStageJump {
+  0%, 100% { transform: translateY(0) scale(1.04, 0.96); }
+  45% { transform: translateY(-9px) scale(0.98, 1.03); }
+  75% { transform: translateY(0) scale(1.03, 0.97); }
+}
+
+@keyframes pHeadCelebrate {
+  0%, 100% { transform: rotate(0deg); }
+  35% { transform: rotate(-8deg); }
+  65% { transform: rotate(8deg); }
+}
+
+@keyframes pStageError {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-3px); }
+  65% { transform: translateX(3px); }
+}
+
+@keyframes pHeadError {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-7deg); }
+  65% { transform: rotate(7deg); }
 }

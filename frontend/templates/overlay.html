@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>BLIP Guidance Overlay</title>
-  <link rel="stylesheet" href="/static/css/style.css?v=3" />
+  <link rel="stylesheet" href="/static/css/style.css?v=8" />
 </head>
 <body>
   <!-- Non-touchable full-screen visual guidance layer -->
@@ -47,14 +47,22 @@
     </div>
 
     <button id="mascot-avatar" class="mascot-avatar state-idle" type="button" aria-label="BLIP Mascot">
-      <img id="mascot-img" class="mascot-img" src="/static/assets/mascot/blip-puppy.png?v=3" width="76" height="76" alt="BLIP Mascot" />
+      <div id="puppy-stage" class="puppy-stage">
+        <img id="puppy-tail" class="puppy-layer puppy-tail" src="/static/assets/mascot/puppy-tail.png?v=8" width="96" height="96" alt="" />
+        <img id="puppy-body" class="puppy-layer puppy-body" src="/static/assets/mascot/puppy-body.png?v=8" width="96" height="96" alt="" />
+        <div id="puppy-head-wrap" class="puppy-head-wrap">
+          <img id="puppy-head" class="puppy-layer puppy-head" src="/static/assets/mascot/puppy-head.png?v=8" width="96" height="96" alt="BLIP Mascot" />
+          <span id="puppy-lid-left" class="puppy-lid puppy-lid-left hidden"></span>
+          <span id="puppy-lid-right" class="puppy-lid puppy-lid-right hidden"></span>
+        </div>
+      </div>
     </button>
   </div>
 
-  <script src="/static/js/mascot.js?v=3"></script>
-  <script src="/static/js/overlay.js?v=3"></script>
-  <script src="/static/js/voice.js?v=3"></script>
-  <script src="/static/js/websocket.js?v=3"></script>
-  <script src="/static/js/app.js?v=3"></script>
+  <script src="/static/js/mascot.js?v=8"></script>
+  <script src="/static/js/overlay.js?v=8"></script>
+  <script src="/static/js/voice.js?v=8"></script>
+  <script src="/static/js/websocket.js?v=8"></script>
+  <script src="/static/js/app.js?v=8"></script>
 </body>
 </html>
