@@ -77,6 +77,10 @@ window.BlipMascot = (() => {
     if (stage) {
       stage.style.filter = `drop-shadow(0 0 8px ${color}aa) drop-shadow(0 4px 10px rgba(2, 6, 23, 0.55))`;
     }
+    const bubble = document.getElementById("instruction-bubble");
+    if (bubble) {
+      bubble.style.borderColor = `${color}66`;
+    }
 
     updateEyelids();
   }
